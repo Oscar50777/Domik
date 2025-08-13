@@ -1,0 +1,577 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <title>Калькулятор "Домики"</title>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      max-width: 900px;
+      margin: 0 auto;
+      padding: 10px;
+      background: #f7f8fa;
+      font-size: 14px;
+    }
+    h1 {
+      text-align: center;
+      margin: 10px 0;
+      font-size: 1.4em;
+      color: #2c3e50;
+    }
+    .container {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+    .box {
+      background: white;
+      padding: 12px;
+      border-radius: 6px;
+      box-shadow: 0 1px 4px rgba(0,0,0,0.1);
+      margin-bottom: 8px;
+    }
+    .box h3 {
+      margin: 0 0 8px 0;
+      font-size: 1.1em;
+      color: #444;
+    }
+    .btn {
+      display: inline-block;
+      padding: 5px 8px;
+      margin: 2px;
+      background: #f5f5f5;
+      border: 1px solid #ddd;
+      cursor: pointer;
+      border-radius: 4px;
+      font-size: 13px;
+      text-align: center;
+      min-width: 55px;
+    }
+    .btn.active {
+      background: #333; /* Тёмно-серый */
+      color: white;
+      border-color: #222;
+      font-weight: bold;
+    }
+    .full-width {
+      grid-column: 1 / -1;
+      text-align: center;
+    }
+    .result {
+      grid-column: 1 / -1;
+      padding: 12px;
+      border-radius: 6px;
+      margin-top: 10px;
+      background: #f3f8e8;
+      border: 1px solid #d0e0a0;
+    }
+    .history {
+      grid-column: 1 / -1;
+      padding: 12px;
+      border-radius: 6px;
+      margin-top: 10px;
+      background: #f8f3f8;
+      border: 1px solid #d0a0d0;
+    }
+    .desc {
+      font-size: 12px;
+      color: #666;
+      margin-left: 10px;
+      font-style: italic;
+    }
+    .error {
+      color: #d32f2f;
+      font-size: 13px;
+      margin: 8px 0;
+    }
+    button.action {
+      width: 100%;
+      padding: 12px;
+      font-size: 16px;
+      margin: 8px 0;
+      border: none;
+      border-radius: 6px;
+      cursor: pointer;
+    }
+    button.green {
+      background: #4caf50;
+      color: white;
+    }
+    button.blue {
+      background: #2196f3;
+      color: white;
+    }
+    button.orange {
+      background: #ff9800;
+      color: white;
+    }
+    .note {
+      grid-column: 1 / -1;
+      font-size: 13px;
+      color: #777;
+      text-align: center;
+      margin-top: 15px;
+      font-style: italic;
+    }
+    a { color: #2196f3; }
+    /* Прайс-таблица */
+    #price-table-container {
+      display: none;
+      padding: 20px;
+      background: white;
+      border-radius: 8px;
+      box-shadow: 0 0 10px rgba(0,0,0,0.1);
+    }
+    #price-table {
+      width: 100%;
+      border-collapse: collapse;
+      margin-top: 15px;
+    }
+    #price-table th, #price-table td {
+      border: 1px solid #ccc;
+      padding: 8px;
+      text-align: left;
+      font-size: 13px;
+    }
+    #price-table th {
+      background-color: #f0f0f0;
+    }
+    #price-table tr:nth-child(even) {
+      background-color: #fafafa;
+    }
+  </style>
+</head>
+<body>
+  <h1>Калькулятор календаря "Домики"</h1>
+  <div class="container">
+    <!-- ЛЕВЫЙ СТОЛБЕЦ -->
+    <div class="box">
+      <h3>Тип печати</h3>
+      <div>
+        <span onclick="setPrint('digital')" class="btn active" data-group="print" data-value="digital">Цифра</span>
+        <span onclick="setPrint('offset')" class="btn" data-group="print" data-value="offset">Офсет</span>
+      </div>
+    </div>
+
+    <div class="box">
+      <h3>Тираж</h3>
+      <div id="tirazh-buttons"></div>
+    </div>
+
+    <div class="box">
+      <h3>Размер</h3>
+      <div>
+        <span onclick="setSize('210x210')" class="btn" data-group="size" data-value="210x210">210×210</span>
+        <span onclick="setSize('210x100')" class="btn active" data-group="size" data-value="210x100">210×100</span>
+        <span onclick="setSize('A5')" class="btn" data-group="size" data-value="A5">А5</span>
+        <span onclick="setSize('A6')" class="btn" data-group="size" data-value="A6">А6</span>
+      </div>
+    </div>
+
+    <div class="box">
+      <h3>Блок: листов</h3>
+      <div>
+        <span onclick="setPages(6)" class="btn" data-group="pages" data-value="6">6</span>
+        <span onclick="setPages(7)" class="btn" data-group="pages" data-value="7">7</span>
+        <span onclick="setPages(12)" class="btn" data-group="pages" data-value="12">12</span>
+        <span onclick="setPages(13)" class="btn" data-group="pages" data-value="13">13</span>
+        <span onclick="setPages('polimat')" class="btn" data-group="pages" data-value="polimat">Polimat</span>
+      </div>
+    </div>
+
+    <div class="box">
+      <h3>Цветность блока</h3>
+      <div id="color-buttons"></div>
+    </div>
+
+    <div class="box">
+      <h3>Бумага блока</h3>
+      <div>
+        <span onclick="setPaper(130)" class="btn" data-group="paper" data-value="130">130 г</span>
+        <span onclick="setPaper(200)" class="btn active" data-group="paper" data-value="200">200 г</span>
+      </div>
+    </div>
+
+    <!-- ПРАВЫЙ СТОЛБЕЦ -->
+    <div class="box">
+      <h3>Основание</h3>
+      <div>
+        <span onclick="setBase('no_print')" class="btn active" data-group="base" data-value="no_print">Без печати</span>
+        <span onclick="setBase('4+0_no_lam')" class="btn" data-group="base" data-value="4+0_no_lam">4+0 без лам.</span>
+        <span onclick="setBase('4+4_no_lam')" class="btn" data-group="base" data-value="4+4_no_lam">4+4 без лам.</span>
+        <span onclick="setBase('4+0_with_lam')" class="btn" data-group="base" data-value="4+0_with_lam">4+0 с лам.</span>
+        <span onclick="setBase('4+4_with_lam')" class="btn" data-group="base" data-value="4+4_with_lam">4+4 с лам.</span>
+        <span onclick="setBase('laminated_4+0')" class="btn" data-group="base" data-value="laminated_4+0">Кашир. 4+0</span>
+        <span onclick="setBase('laminated_4+4')" class="btn" data-group="base" data-value="laminated_4+4">Кашир. 4+4</span>
+      </div>
+    </div>
+
+    <div class="box">
+      <h3>Ламинация</h3>
+      <div>
+        <span onclick="setLam('matte')" class="btn" data-group="lam" data-value="matte">Матовая</span>
+        <span onclick="setLam('glossy')" class="btn active" data-group="lam" data-value="glossy">Глянцевая</span>
+      </div>
+    </div>
+
+    <div class="box">
+      <h3>Крепление</h3>
+      <div>
+        <span onclick="setBinding('wire')" class="btn active" data-group="binding" data-value="wire">Пружина</span>
+      </div>
+    </div>
+
+    <div class="box">
+      <h3>Наценка</h3>
+      <div>
+        <span onclick="setMarkup('20')" class="btn active" data-group="markup" data-value="20">+20%</span>
+        <span onclick="setMarkup('5000')" class="btn" data-group="markup" data-value="5000">+5000</span>
+      </div>
+    </div>
+
+    <!-- КНОПКИ -->
+    <div class="full-width">
+      <button onclick="calculate()" class="action green">✅ Рассчитать</button>
+      <button onclick="generatePriceList()" class="action blue">📊 Сформировать прайс</button>
+      <button onclick="window.open('https://www.polimat.ru', '_blank')" class="action orange">🧩 Polimat блоки</button>
+    </div>
+
+    <!-- ОШИБКА -->
+    <div class="full-width">
+      <p id="lam-error" class="error" style="display:none;">
+        ⚠️ Кашированное основание требует ламинации!
+      </p>
+    </div>
+
+    <!-- РЕЗУЛЬТАТ -->
+    <div id="result" class="result" style="display:none;">
+      <p><strong>Описание:</strong> <span id="desc"></span></p>
+      <p>Цена за шт (без): <strong><span id="ppu"></span> ₽</strong></p>
+      <p>Итого (без): <strong><span id="total"></span> ₽</strong></p>
+      <p>Цена за шт (с): <strong><span id="ppu-final"></span> ₽</strong></p>
+      <p>Итого (с): <strong><span id="total-final"></span> ₽</strong></p>
+      <button onclick="copyResult()" style="width:100%; padding:8px; background:#4caf50; color:white; border:none; margin-top:8px;">📋 Скопировать итог</button>
+    </div>
+
+    <!-- ИСТОРИЯ -->
+    <div id="history" class="history" style="display:none;">
+      <h3>История расчётов</h3>
+      <ol id="history-list"></ol>
+    </div>
+
+    <!-- ПРИМЕЧАНИЕ -->
+    <p class="note">
+      * Блок — 200 г мелованный. Кашированное основание требует ламинации. Polimat — готовый блок.
+    </p>
+  </div>
+
+  <!-- СКРЫТАЯ ТАБЛИЦА ДЛЯ ПРАЙСА -->
+  <div id="price-table-container">
+    <h2>ПРАЙС-ЛИСТ НА КАЛЕНДАРИ "ДОМИКИ"</h2>
+    <p><em>Условия: блок — 200 г, ламинация — глянцевая</em></p>
+    <table id="price-table" border="1">
+      <thead>
+        <tr style="background:#f0f0f0;">
+          <th>Размер</th>
+          <th>Тираж</th>
+          <th>Цена за штуку</th>
+          <th>Итого</th>
+        </tr>
+      </thead>
+      <tbody id="price-table-body"></tbody>
+    </table>
+    <p style="margin-top:20px; font-size:13px; color:#555;">
+      <em>* Цены с учётом наценки. Каширование +30–75 ₽/шт.</em>
+    </p>
+  </div>
+
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+  <script>
+    // ====== СОСТОЯНИЕ ======
+    let state = {
+      printType: 'digital',
+      tirazh: 100,
+      size: '210x100',
+      pages: 6,
+      color: '4+4',
+      paper: 200,
+      base: 'no_print',
+      lam: 'glossy',
+      binding: 'wire',
+      markup: '20'
+    };
+
+    // ====== ЦЕНЫ НА ЦИФРОВУЮ ПЕЧАТЬ БЛОКА (за лист) ======
+    const digitalBlockPrice = {
+      '130_4+0': 18,
+      '130_4+4': 28,
+      '200_4+0': 22,
+      '200_4+4': 33
+    };
+
+    // Коэффициенты размера для блока
+    const sizeCoeff = {
+      '210x210': 1/2,
+      'A5': 1/4,
+      'A6': 1/8,
+      '210x100': 1/6
+    };
+
+    // Стоимость подложки (за штуку)
+    const baseCosts = {
+      'no_print': 40,     // 210x100
+      '4+0_no_lam': 45,
+      '4+4_no_lam': 65,
+      '4+0_with_lam': 52,
+      '4+4_with_lam': 75,
+      'laminated_4+0': 260,
+      'laminated_4+4': 295
+    };
+
+    // А6 подложка дешевле
+    const baseCostsA6 = {
+      'no_print': 20,
+      '4+0_no_lam': 23,
+      '4+4_no_lam': 33,
+      '4+0_with_lam': 26,
+      '4+4_with_lam': 38,
+      'laminated_4+0': 230,
+      'laminated_4+4': 250
+    };
+
+    // Polimat блоки
+    const polimatPrice = {
+      'A6': 18,
+      '210x100': 20
+    };
+
+    // ====== УСТАНОВКА АКТИВНЫХ КНОПОК ======
+    function setActive(group, value) {
+      document.querySelectorAll(`.btn[data-group="${group}"]`).forEach(btn => {
+        btn.classList.remove('active');
+      });
+      const btn = document.querySelector(`.btn[data-group="${group}"][data-value="${value}"]`);
+      if (btn) btn.classList.add('active');
+    }
+
+    function setPrint(type) {
+      state.printType = type;
+      setActive('print', type);
+      updateTirazhButtons();
+      updateColorButtons();
+    }
+
+    function setSize(s) {
+      state.size = s;
+      setActive('size', s);
+    }
+
+    function setPages(p) {
+      state.pages = p;
+      setActive('pages', p);
+      updateColorButtons();
+    }
+
+    function setPaper(p) {
+      state.paper = parseInt(p);
+      setActive('paper', p);
+    }
+
+    function setBase(b) {
+      state.base = b;
+      setActive('base', b);
+      if (b.startsWith('laminated') && !['glossy','matte'].includes(state.lam)) {
+        state.lam = 'glossy';
+        setLam('glossy');
+        document.getElementById('lam-error').style.display = 'block';
+      } else {
+        document.getElementById('lam-error').style.display = 'none';
+      }
+    }
+
+    function setLam(l) {
+      state.lam = l;
+      setActive('lam', l);
+      document.getElementById('lam-error').style.display = 'none';
+    }
+
+    function setBinding(b) {
+      state.binding = b;
+      setActive('binding', b);
+    }
+
+    function setMarkup(m) {
+      state.markup = m;
+      setActive('markup', m);
+    }
+
+    // ====== ТИРАЖИ ======
+    function updateTirazhButtons() {
+      const container = document.getElementById('tirazh-buttons');
+      container.innerHTML = '';
+      const list = state.printType === 'digital' 
+        ? [25, 50, 100, 150, 200, 250, 300, 350, 400, 500]
+        : [400, 500, 600, 700, 800, 1000, 1500, 2000];
+
+      list.forEach(t => {
+        const btn = document.createElement('span');
+        btn.className = 'btn';
+        btn.textContent = t;
+        btn.setAttribute('data-group', 'tirazh');
+        btn.setAttribute('data-value', t);
+        btn.onclick = () => {
+          state.tirazh = t;
+          setActive('tirazh', t);
+        };
+        container.appendChild(btn);
+      });
+
+      state.tirazh = list[0];
+      setActive('tirazh', list[0]);
+    }
+
+    // ====== ЦВЕТНОСТЬ ======
+    function updateColorButtons() {
+      const container = document.getElementById('color-buttons');
+      container.innerHTML = '';
+      let options = [];
+
+      if (state.pages === 'polimat') {
+        options = ['Готовый'];
+      } else if ([6,7].includes(state.pages)) {
+        options = ['4+4'];
+      } else if ([12,13].includes(state.pages)) {
+        options = ['4+0', '4+4'];
+      }
+
+      options.forEach(opt => {
+        const btn = document.createElement('span');
+        btn.className = 'btn';
+        btn.textContent = opt;
+        btn.setAttribute('data-group', 'color');
+        btn.setAttribute('data-value', opt);
+        btn.onclick = () => {
+          state.color = opt;
+          setActive('color', opt);
+        };
+        container.appendChild(btn);
+      });
+
+      state.color = options[0];
+      setActive('color', options[0]);
+    }
+
+    updateTirazhButtons();
+    updateColorButtons();
+
+    // ====== РАСЧЁТ ======
+    function calculate() {
+      let blockCost = 0;
+
+      if (state.pages === 'polimat') {
+        blockCost = polimatPrice[state.size] || 0;
+      } else {
+        const key = `${state.paper}_${state.color}`;
+        const basePrice = digitalBlockPrice[key] || 0;
+        const coeff = sizeCoeff[state.size] || 1/6;
+        blockCost = coeff * basePrice * (state.tirazh + 4) * state.pages / state.tirazh;
+      }
+
+      // Подложка
+      let baseCostPerUnit = 0;
+      if (state.size === 'A6') {
+        baseCostPerUnit = baseCostsA6[state.base] || 0;
+      } else {
+        baseCostPerUnit = baseCosts[state.base] || 0;
+      }
+      baseCostPerUnit = baseCostPerUnit * (state.tirazh + 10) / state.tirazh;
+
+      // Итого за штуку
+      let pricePerUnit = blockCost + baseCostPerUnit;
+
+      // Наценка
+      let totalBase = pricePerUnit * state.tirazh;
+      let totalFinal = totalBase;
+
+      if (state.markup === '20') {
+        totalFinal *= 1.2;
+      } else if (state.markup === '5000') {
+        totalFinal += 5000;
+      }
+
+      const ppuFinal = Math.round(totalFinal / state.tirazh);
+      const totalFinalRounded = Math.round(totalFinal);
+
+      const sizeNames = {
+        '210x210': '210×210 мм',
+        '210x100': '210×100 мм',
+        'A5': 'А5',
+        'A6': 'А6'
+      };
+
+      const baseNames = {
+        'no_print': 'без печати',
+        '4+0_no_lam': '4+0 без ламинации',
+        '4+4_no_lam': '4+4 без ламинации',
+        '4+0_with_lam': '4+0 с ламинацией',
+        '4+4_with_lam': '4+4 с ламинацией',
+        'laminated_4+0': 'кашированное 4+0',
+        'laminated_4+4': 'кашированное 4+4'
+      };
+
+      const description = `Календарь "Домик", ${sizeNames[state.size]}, ${state.pages} л., бумага ${state.paper} г, основание: ${baseNames[state.base]}, тираж ${state.tirazh} шт., ${state.printType === 'digital' ? 'цифровая' : 'офсетная'} печать`;
+
+      document.getElementById('desc').textContent = description;
+      document.getElementById('ppu').textContent = Math.round(pricePerUnit).toLocaleString();
+      document.getElementById('total').textContent = Math.round(totalBase).toLocaleString();
+      document.getElementById('ppu-final').textContent = ppuFinal.toLocaleString();
+      document.getElementById('total-final').textContent = totalFinalRounded.toLocaleString();
+      document.getElementById('result').style.display = 'block';
+
+      // История
+      historyData.push({tirazh: state.tirazh, total: totalFinalRounded, desc: description});
+      const list = document.getElementById('history-list');
+      list.innerHTML = '';
+      historyData.forEach((item, i) => {
+        const li = document.createElement('li');
+        li.innerHTML = `<strong>${item.tirazh} шт: ${item.total.toLocaleString()} ₽</strong>`;
+        list.appendChild(li);
+        const d = document.createElement('div');
+        d.className = 'desc';
+        d.textContent = item.desc;
+        list.appendChild(d);
+      });
+      document.getElementById('history').style.display = 'block';
+
+      window.copyText = `Календарь "Домик"
+Цена за штуку: ${ppuFinal.toLocaleString()} ₽
+Общая сумма: ${totalFinalRounded.toLocaleString()} ₽
+* ${state.printType === 'digital' ? 'Цифровая' : 'Офсетная'} печать, тираж ${state.tirazh}`;
+    }
+
+    const historyData = [];
+
+    function copyResult() {
+      if (!window.copyText) return alert("Сначала нажмите 'Рассчитать'");
+      const ta = document.createElement('textarea');
+      ta.value = window.copyText;
+      ta.style.position = 'fixed';
+      ta.style.opacity = '0';
+      document.body.appendChild(ta);
+      ta.select();
+      try {
+        document.execCommand('copy');
+        alert("✅ Скопировано");
+      } catch (e) {
+        prompt("Скопируйте:", window.copyText);
+      }
+      document.body.removeChild(ta);
+    }
+
+    function generatePriceList() {
+      alert("Функция формирования прайса временно недоступна.");
+    }
+  </script>
+</body>
+</html>
